@@ -16,12 +16,12 @@
     "repo": "cacosted/memehub"
   },
   {
-    "nombre": "platsprites",
-    "url": "https://cacosted.github.io/platsprites-web/",
+    "nombre": "romcontrol",
+    "url": "https://cacosted.github.io/romcontrol/",
     "categoria": "canal",
-    "descripcion": "Cambia los sprites del protagonista y los rivales en ROMs de Platino, HeartGold, SoulSilver, Negro, Blanco y Esmeralda. Todo corre en el navegador; la ROM no sale de tu compu.",
-    "miniatura": "thumbs/platsprites-web.jpg",
-    "repo": "cacosted/platsprites-web"
+    "descripcion": "Cambia los sprites de ROMs de Pokémon de DS y GBA, y en Platino, Esmeralda y Rojo Fuego/Verde Hoja también es un randomizer como el Universal Randomizer. Corre en el navegador; la ROM no sale de tu compu.",
+    "miniatura": "thumbs/romcontrol.jpg",
+    "repo": "cacosted/romcontrol"
   },
   {
     "nombre": "Ruleta de Nombres",
