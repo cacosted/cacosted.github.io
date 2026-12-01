@@ -25,7 +25,7 @@
   },
   {
     "nombre": "Ruleta de Nombres",
-    "url": "https://ruleta-cacosted.netlify.app/",
+    "url": "https://cacosted.github.io/ruleta-de-nombres/",
     "categoria": "canal",
     "descripcion": "Ruleta que se llena con los nombres de quienes comentan en los últimos videos del canal, filtrados por palabras clave. Tiene modo grabación para usarla en video.",
     "miniatura": "thumbs/ruleta-de-nombres.jpg",
