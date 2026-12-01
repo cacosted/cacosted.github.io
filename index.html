@@ -5,114 +5,273 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proyectos de Cacosted</title>
 <meta name="description" content="Herramientas del canal y helpers para jugar Pokémon.">
+<script>
+  // Aplica el tema guardado antes de pintar, para que no parpadee entre día y noche.
+  try {
+    const tema = localStorage.getItem("cacosted.tema");
+    if (tema === "dia" || tema === "noche") document.documentElement.dataset.theme = tema === "dia" ? "light" : "dark";
+  } catch {}
+</script>
+<link rel="preload" href="fonts/silkscreen-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Mismo estilo que cacosdex: paleta pixel-art del logo del canal (cian + ámbar, contornos negros,
+     cielo y pasto). El modo claro es el cielo de día; el oscuro, la misma ruta de noche. */
+  @font-face { font-family: "Press Start 2P"; font-display: swap; font-weight: 400; src: url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Silkscreen"; font-display: swap; font-weight: 400; src: url(fonts/silkscreen-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Silkscreen"; font-display: swap; font-weight: 700; src: url(fonts/silkscreen-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Nunito Variable"; font-display: swap; font-weight: 200 1000; src: url(fonts/nunito-latin-wght-normal.woff2) format("woff2-variations"); }
+
   :root {
-    --bg: #f6f5f2;
-    --card: #ffffff;
-    --text: #1c1c1f;
-    --muted: #64646c;
-    --line: #e3e1dc;
-    --accent: #e8453c;
-    --chip: #ecebe7;
-    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 20px rgba(0,0,0,.05);
+    color-scheme: light;
+    --cyan: #01d5ea;
+    --amber: #ffb001;
+    --grass: #a0e86a;
+    --grass-dark: #67ad6e;
+    --outline: #111516;
+
+    --sky-top: #5fc8ff;
+    --sky-bottom: #e4f6ff;
+    --bg: #e4f6ff;
+    --surface: #ffffff;
+    --surface-2: #f0faff;
+    --surface-3: #d3effb;
+    --text: #111516;
+    --text-soft: #43575f;
+    --link: #0030c0;
+    --focus: #001da4;
+    --shadow: 4px 4px 0 var(--outline);
+    --shadow-sm: 2px 2px 0 var(--outline);
+
+    --font-logo: "Press Start 2P", ui-monospace, monospace;
+    --font-pixel: "Silkscreen", ui-monospace, monospace;
+    --font-body: "Nunito Variable", "Nunito", system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141416;
-      --card: #1d1d21;
-      --text: #ececef;
-      --muted: #9a9aa3;
-      --line: #2c2c32;
-      --accent: #ff5f55;
-      --chip: #26262b;
-      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --outline: #02040c;
+      --sky-top: #070d24;
+      --sky-bottom: #17255a;
+      --bg: #0d1636;
+      --surface: #152150;
+      --surface-2: #1b2a60;
+      --surface-3: #243775;
+      --text: #eef8ff;
+      --text-soft: #a8bddb;
+      --link: #5fe6f5;
+      --focus: #ffb001;
     }
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --outline: #02040c;
+    --sky-top: #070d24;
+    --sky-bottom: #17255a;
+    --bg: #0d1636;
+    --surface: #152150;
+    --surface-2: #1b2a60;
+    --surface-3: #243775;
+    --text: #eef8ff;
+    --text-soft: #a8bddb;
+    --link: #5fe6f5;
+    --focus: #ffb001;
+  }
+
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  /* Ancho amplio: en pantallas grandes caben 5 tarjetas por fila en vez de 3. */
-  main { max-width: 1720px; margin: 0 auto; padding: 48px clamp(16px, 3vw, 48px) 64px; }
-  header h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
-  header p { margin: 0; color: var(--muted); }
-  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 24px; }
-  .filtros button {
-    border: 1px solid var(--line);
-    background: var(--chip);
-    color: var(--text);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .filtros button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
-  .card {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    color: inherit;
-    text-decoration: none;
-    transition: transform .15s ease, border-color .15s ease;
+    background: linear-gradient(180deg, var(--sky-top) 0, var(--sky-bottom) 420px, var(--bg) 900px) fixed;
+    background-color: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 var(--font-body);
+    -webkit-text-size-adjust: 100%;
   }
-  .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: var(--accent); outline: none; }
-  .thumb { aspect-ratio: 16 / 10; background: var(--chip); border-bottom: 1px solid var(--line); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  h1, h2, h3 { font-family: var(--font-pixel); font-weight: 700; line-height: 1.15; margin: 0; }
+  code { font-size: .9em; padding: 0 4px; background: rgba(255,255,255,.45); border: 2px solid #0d2410; }
+
+  /* ---------- Barra de arriba ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 3px solid var(--outline);
+  }
+  .logo {
+    font-family: var(--font-logo);
+    font-size: 1.35rem;
+    text-decoration: none;
+    /* Contorno de pixel y sombra dura, como el logo del canal. */
+    text-shadow: -1px 0 var(--outline), 1px 0 var(--outline), 0 -1px var(--outline), 0 1px var(--outline), 3px 3px 0 var(--outline);
+    white-space: nowrap;
+  }
+  .logo .cacos { color: var(--cyan); }
+  .logo .ted { color: var(--amber); }
+  .topbar .lema { font-family: var(--font-pixel); color: var(--text-soft); font-size: .9rem; }
+  .topbar .spacer { flex: 1; }
+  select {
+    font: inherit; color: var(--text);
+    padding: 6px 10px;
+    border: 2px solid var(--outline);
+    background: var(--surface);
+  }
+
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding: 10px 16px;
+    background: var(--surface-2);
+    border-bottom: 3px solid var(--outline);
+    scrollbar-width: thin;
+  }
+  .tabs button {
+    flex: none;
+    padding: 6px 12px;
+    border: 2px solid var(--outline);
+    background: var(--surface);
+    color: var(--text);
+    font: 400 1rem var(--font-pixel);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+  .tabs button:active { transform: translate(2px, 2px); box-shadow: none; }
+  .tabs button[aria-pressed="true"] { background: var(--cyan); color: #111516; }
+
+  /* ---------- Página ---------- */
+  /* Ancho amplio: en pantallas grandes caben 5 tarjetas por fila. */
+  main { flex: 1; width: 100%; max-width: 1720px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 48px) 48px; }
+  .hero { margin-bottom: 28px; }
+  .hero h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); margin-bottom: 8px; }
+  .hero p { margin: 0; color: var(--text-soft); font-weight: 600; }
+
+  .seccion + .seccion { margin-top: 40px; }
+  .seccion .titulo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .seccion h2 { font-size: 1.3rem; }
+  .cuenta {
+    font-family: var(--font-pixel); font-size: .8rem;
+    padding: 0 8px; border: 2px solid var(--outline);
+    background: var(--amber); color: #111516;
+  }
+  .seccion .nota { margin: 4px 0 16px; color: var(--text-soft); font-size: .95rem; }
+
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+  .card {
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    border: 3px solid var(--outline);
+    box-shadow: var(--shadow);
+    color: inherit; text-decoration: none;
+    min-width: 0;
+    transition: transform .1s steps(2), box-shadow .1s steps(2);
+  }
+  .card:hover, .card:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--outline); }
+  .card:active { transform: translate(4px, 4px); box-shadow: none; }
+  .thumb { aspect-ratio: 16 / 10; background: var(--surface-3); border-bottom: 3px solid var(--outline); overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .seccion + .seccion { margin-top: 44px; }
-  .seccion h2 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
-  .seccion .nota { margin: 2px 0 16px; color: var(--muted); font-size: 15px; }
-  .body h3 { font-size: 18px; margin: 0; }
-  .recientes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .body h3 { font-size: 1.1rem; }
+  .body p { margin: 0; color: var(--text-soft); font-size: .95rem; flex: 1; }
+  .pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .url { font-size: .8rem; font-weight: 700; color: var(--link); overflow-wrap: anywhere; min-width: 0; }
+  .abrir {
+    flex: none;
+    font-family: var(--font-pixel); font-size: .85rem;
+    padding: 2px 10px;
+    border: 2px solid var(--outline);
+    background: var(--cyan); color: #111516;
+    box-shadow: var(--shadow-sm);
+  }
+  .card:hover .abrir, .card:focus-visible .abrir { background: var(--amber); }
+
+  .recientes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
   .mini {
     display: flex; align-items: center; gap: 12px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); border: 3px solid var(--outline); box-shadow: var(--shadow-sm);
     padding: 8px; color: inherit; text-decoration: none; min-width: 0;
-    transition: border-color .15s ease;
+    transition: transform .1s steps(2), box-shadow .1s steps(2);
   }
-  .mini:hover, .mini:focus-visible { border-color: var(--accent); outline: none; }
-  .mini img { width: 80px; height: 50px; object-fit: cover; object-position: top; border-radius: 6px; flex: none; background: var(--chip); }
+  .mini:hover, .mini:focus-visible { transform: translate(-2px, -2px); box-shadow: var(--shadow); }
+  .mini:active { transform: translate(2px, 2px); box-shadow: none; }
+  .mini img { width: 80px; height: 50px; object-fit: cover; object-position: top; flex: none; border: 2px solid var(--outline); background: var(--surface-3); }
   .mini div { min-width: 0; }
-  .mini strong { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mini span { font-size: 13px; color: var(--muted); }
-  .seccion .titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .limpiar { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
-  .limpiar:hover { color: var(--accent); }
-  .body p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
-  .url { font-size: 13px; color: var(--accent); overflow-wrap: anywhere; }
-  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
-  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  .mini strong { display: block; font-family: var(--font-pixel); font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini span { font-size: .8rem; color: var(--text-soft); }
+  .limpiar {
+    margin-left: auto;
+    padding: 2px 10px;
+    border: 2px solid var(--outline);
+    background: var(--surface);
+    color: var(--text);
+    font: 400 .8rem var(--font-pixel);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+  .limpiar:hover { background: var(--amber); color: #111516; }
+  .limpiar:active { transform: translate(2px, 2px); box-shadow: none; }
+
+  /* ---------- Pie: tira de pasto pixelado, como el banner del canal ---------- */
+  footer {
+    padding: 28px 16px 20px;
+    border-top: 3px solid var(--outline);
+    background:
+      repeating-linear-gradient(90deg, var(--grass) 0 8px, var(--grass-dark) 8px 12px) top / 100% 8px no-repeat,
+      var(--grass-dark);
+    color: #0d2410;
+    font-size: .85rem;
+  }
+  footer p { max-width: 1720px; margin: 4px auto; padding: 0 clamp(0px, 3vw, 32px); }
+
+  @media (max-width: 560px) { .topbar .lema { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, .mini { transition: none; } }
 </style>
 </head>
 <body>
+<header class="topbar">
+  <a class="logo" href="./" aria-label="Cacosted, inicio"><span class="cacos">CACOS</span><span class="ted">TED</span></a>
+  <span class="lema">Proyectos</span>
+  <span class="spacer"></span>
+  <select id="tema" aria-label="Tema">
+    <option value="auto">🖥️ Auto</option>
+    <option value="dia">☀️ Día</option>
+    <option value="noche">🌙 Noche</option>
+  </select>
+</header>
+
+<nav class="tabs" aria-label="Filtrar proyectos">
+  <button type="button" data-cat="todos" aria-pressed="true">Todos</button>
+  <button type="button" data-cat="canal" aria-pressed="false">Para el canal</button>
+  <button type="button" data-cat="pokemon" aria-pressed="false">Pokémon</button>
+  <button type="button" data-cat="diversion" aria-pressed="false">Por diversión</button>
+</nav>
+
 <main>
-  <header>
+  <div class="hero">
     <h1>Proyectos de Cacosted</h1>
     <p>Herramientas del canal, helpers de Pokémon y algunos proyectos por diversión.</p>
-  </header>
-
-  <nav class="filtros" aria-label="Filtrar proyectos">
-    <button type="button" data-cat="todos" aria-pressed="true">Todos</button>
-    <button type="button" data-cat="canal" aria-pressed="false">Para el canal</button>
-    <button type="button" data-cat="pokemon" aria-pressed="false">Pokémon</button>
-    <button type="button" data-cat="diversion" aria-pressed="false">Por diversión</button>
-  </nav>
+  </div>
 
   <div id="grid" aria-live="polite"></div>
-
-  <footer>Para agregar un proyecto, suma una entrada en <code>proyectos.json</code>.</footer>
 </main>
 
+<footer>
+  <p>Para agregar un proyecto, suma una entrada en <code>proyectos.json</code>.</p>
+  <p>Proyectos de fans sin afiliación con Nintendo, Creatures, GAME FREAK ni The Pokémon Company.</p>
+</footer>
+
 <script>
+  // Tema: Auto sigue al sistema; Día y Noche se guardan en este navegador.
+  const selTema = document.getElementById("tema");
+  try { selTema.value = localStorage.getItem("cacosted.tema") || "auto"; } catch {}
+  selTema.addEventListener("change", () => {
+    const v = selTema.value;
+    if (v === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = v === "dia" ? "light" : "dark";
+    try { v === "auto" ? localStorage.removeItem("cacosted.tema") : localStorage.setItem("cacosted.tema", v); } catch {}
+  });
+
   const SECCIONES = [
     { cat: "canal", titulo: "Para el canal", nota: "Herramientas para hacer los videos." },
     { cat: "pokemon", titulo: "Pokémon", nota: "Helpers para jugar y preparar runs." },
@@ -174,7 +333,10 @@
         <div class="body">
           <h3>${esc(p.nombre)}</h3>
           <p>${esc(p.descripcion)}</p>
-          <span class="url">${esc(p.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</span>
+          <div class="pie">
+            <span class="url">${esc(p.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</span>
+            <span class="abrir" aria-hidden="true">Abrir ▸</span>
+          </div>
         </div>
       </a>`;
   }
@@ -189,15 +351,15 @@
       if (!lista.length) return "";
       return `
         <section class="seccion">
-          <h2>${esc(s.titulo)}</h2>
+          <div class="titulo"><h2>${esc(s.titulo)}</h2><span class="cuenta">${lista.length}</span></div>
           <p class="nota">${esc(s.nota)}</p>
           <div class="grid">${lista.map(tarjeta).join("")}</div>
         </section>`;
     }).join("");
   }
 
-  document.querySelectorAll(".filtros button").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll(".filtros button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     pintar(b.dataset.cat);
   }));
 

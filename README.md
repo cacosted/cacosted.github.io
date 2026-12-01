@@ -29,3 +29,6 @@ Catálogo de mis proyectos del canal y de Pokémon: https://cacosted.github.io/
 3. `git add -A && git commit -m "Agregar mi proyecto" && git push`. GitHub Pages lo publica en un minuto.
 
 Para ver la página en local: `python3 -m http.server 8000` y abre http://localhost:8000.
+
+El estilo es el de [cacosdex](https://cacosdex.web.app/) (paleta del logo del canal, bordes negros y sombras duras).
+Las fuentes (Press Start 2P, Silkscreen y Nunito, licencia OFL) están en `fonts/`, copiadas del `node_modules` de cacosdex.
