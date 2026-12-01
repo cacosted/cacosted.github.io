@@ -16,14 +16,6 @@
     "repo": "cacosted/memehub"
   },
   {
-    "nombre": "Scripts para DaVinci Resolve",
-    "url": "https://cacosted.github.io/davinci-scripts/",
-    "categoria": "canal",
-    "descripcion": "Busca un script (quitar silencios, cortes, limpieza de audio), ajusta sus parámetros y cópialo listo para pegar en la consola de Resolve.",
-    "miniatura": "thumbs/davinci-scripts.jpg",
-    "repo": "cacosted/davinci-scripts"
-  },
-  {
     "nombre": "platsprites",
     "url": "https://cacosted.github.io/platsprites-web/",
     "categoria": "canal",
